@@ -78,6 +78,43 @@ python tools/pio_agent.py upload --project examples/blink-dual --env esp32dev --
 python tools/pio_agent.py upload --project examples/blink-dual --env esp32dev --port /dev/ttyUSB0
 ```
 
+### 7. Check the serial output of an existing blink-dual build
+
+Only monitor a board you control and can safely interrupt. Opening a serial port can reset some boards.
+Close other serial monitors first. List ports locally, match the board, then replace `YOUR_PORT` below.
+If the port is ambiguous, stop and ask. These commands do not upload firmware.
+
+```bash
+python tools/pio_agent.py ports
+python tools/pio_agent.py monitor --project examples/blink-dual --port YOUR_PORT --baud 115200 --duration 10
+```
+
+The helper limits the [PlatformIO monitor](https://docs.platformio.org/en/latest/core/userguide/device/cmd_monitor.html)
+to ten seconds. Do not send input. Share only a short excerpt, removing device identifiers and private data.
+
+Here are two **synthetic** captures. The first agrees with the sample's
+[board settings](examples/blink-dual/platformio.ini):
+
+```text
+codex-platformio-agent-kit blink
+blink_interval_ms=500
+```
+
+The [firmware](examples/blink-dual/src/main.cpp) prints these lines only in `setup()`.
+A quiet monitor opened later does not prove a hang. The interval is the delay per state
+(500 ms high, 500 ms low), not a measurement of the LED or a full cycle.
+
+```text
+codex-platformio-agent-kit blink
+blink_interval_ms=250
+```
+
+The second capture reports a different interval. It does not explain why. For example, ask Codex:
+
+> Compare these two lines with the selected environment's build flags and the default
+> in `agent_blink.h`. Quote the mismatch. What build information would distinguish a
+> different build from a different board? Do not change code, reset the board or upload.
+
 ## Using with Codex
 
 Ask Codex something like:
